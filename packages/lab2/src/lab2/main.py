@@ -85,13 +85,29 @@ def main():
     plt.show()
 
     # Simulation
-    t, v, d, f = simulation(braking, 80, 150)
+    t, v1, d1, f1 = simulation(braking, 80, 200)
+    t, v2, d2, f2 = simulation(braking, 80, 150)
+    t, v3, d3, f3 = simulation(braking, 80, 60)
+    t, v4, d4, f4 = simulation(braking, 80, 10)
 
     # Plot
-    plt.plot(t, d, label='Distance')
+    plt.plot(t, d1, label='d = 200')
+    plt.plot(t, d2, label='d = 150')
+    plt.plot(t, d3, label='d = 60')
+    plt.plot(t, d4, label='d = 10')
     plt.title('Fuzzy Controller Simulation')
     plt.xlabel('Time')
     plt.ylabel('Distance')
+    plt.legend()
+    plt.show()
+
+    plt.plot(t, f1, label='d = 200')
+    plt.plot(t, f2, label='d = 150')
+    plt.plot(t, f3, label='d = 60')
+    plt.plot(t, f4, label='d = 10')
+    plt.title('Fuzzy Controller Simulation')
+    plt.xlabel('Time')
+    plt.ylabel('Force')
     plt.legend()
     plt.show()
 
