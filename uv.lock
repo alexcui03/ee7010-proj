@@ -10,6 +10,7 @@ resolution-markers = [
 members = [
     "lab1",
     "lab2",
+    "lab3",
     "sjtu-ee7010",
 ]
 
@@ -422,6 +423,25 @@ requires-dist = [
     { name = "networkx", specifier = ">=3.6.1" },
     { name = "numpy", specifier = ">=2.4.6" },
     { name = "scikit-fuzzy", specifier = ">=0.5.0" },
+    { name = "scipy", specifier = ">=1.17.1" },
+]
+
+[[package]]
+name = "lab3"
+version = "0.1.0"
+source = { editable = "packages/lab3" }
+dependencies = [
+    { name = "matplotlib" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://mirror.sjtu.edu.cn/pypi/web/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.4", source = { registry = "https://mirror.sjtu.edu.cn/pypi/web/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://mirror.sjtu.edu.cn/pypi/web/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://mirror.sjtu.edu.cn/pypi/web/simple" }, marker = "python_full_version >= '3.12'" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "matplotlib", specifier = ">=3.11.2" },
+    { name = "numpy", specifier = ">=2.4.6" },
     { name = "scipy", specifier = ">=1.17.1" },
 ]
 
