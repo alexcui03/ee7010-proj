@@ -31,7 +31,7 @@ def model_predictive_control(
         {'type': 'ineq', 'fun': lambda u: -np.abs(u) + control_bounds}
     ]
 
-    u_guess = np.zeros(1)
+    u_guess = np.zeros(np.shape(R)[0])
     result = minimize(
         lambda u: cost_function(u, x_desired, Q, R, x_current, dynamics),
         u_guess,
