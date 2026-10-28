@@ -11,7 +11,7 @@ plt.rcParams['mathtext.fontset'] = 'cm'
 # Vehicle dynamics model
 def vehicle_dynamics(x: np.ndarray, u: np.ndarray):
     dt = 0.01 # time step
-    x_next = x + dt *u # state equ.
+    x_next = x + dt * u # state equ.
     return x_next
 
 
