@@ -37,15 +37,20 @@ def main():
 
     num_steps = 100
     positions = []
+    target_positions = []
 
-    for _ in range(num_steps):
+    for step in range(num_steps):
+        t = step * dt
+        adaptive_control.target_position = 2.0 * np.sin(2 * np.pi * 0.1 * t)
+        target_positions.append(adaptive_control.target_position)
+
         control_input = 0.1
         current_position = adaptive_control.update_position(control_input)
         positions.append(current_position)
 
     # Plot
+    plt.plot(range(num_steps), target_positions, label='Target Position', color='r', linestyle='--')
     plt.plot(range(num_steps), positions, label='Actual Position', linestyle='-')
-    plt.axhline(y=target_position, color='r', linestyle='--', label='Target Position')
     plt.xlabel('Steps')
     plt.ylabel('Position')
     plt.legend()
