@@ -14,7 +14,8 @@ dependencies = [
 ]
 
 [project.scripts]
-lab4 = "lab4.main:main"
+lab4a = "lab4.main:main"
+lab4b = "lab4.main_complex:main"
 
 [build-system]
 requires = ["uv_build>=0.13.1,<0.14.0"]
