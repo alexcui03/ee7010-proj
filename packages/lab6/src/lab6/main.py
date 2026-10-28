@@ -13,15 +13,17 @@ class AdaptiveControl:
         self.position = initial_position
         self.target_position = target_position
         self.adaptive_parameter = 1.0
+        self.disturbance_step = 0
 
     def update_position(self, control_input: float):
-        disturbance = 0.1 * np.sin(2 * np.pi * 0.1 * self.dt)
-        error = self.target_position - self.position + disturbance
-
+        error = self.target_position - self.position
         control_law = error + self.adaptive_parameter * np.sign(error)
 
+        disturbance = 0.05 * np.sin(2 * np.pi * 0.2 * self.dt * self.disturbance_step)
+        self.disturbance_step += 1
+
         self.adaptive_parameter += 0.01 * error * control_input
-        self.position += control_law * self.dt
+        self.position += control_law * self.dt + disturbance
 
         return self.position
 
