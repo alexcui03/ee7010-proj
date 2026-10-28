@@ -20,12 +20,11 @@ def main():
     control_bounds = ((-1, 1), (-1, 1))
     x_initial = np.array([0, 0, 0])
 
-    u_optimal = optimal_control(robot_model, x_initial, x_desired, Q, R, control_bounds)
-    trajectory = simulate_robot(robot_model, x_initial, u_optimal, 100)
+    trajectory = simulate_robot(robot_model, x_initial, x_desired, Q, R, control_bounds)
 
     # Plot
-    plt.plot(trajectory[:, 0], trajectory[:, 1], label='Robot Trajectory')
-    plt.scatter(x_desired[0], x_desired[1], color='red', marker='x', label='Target Position')
+    plt.plot(trajectory[:, 0], trajectory[:, 1], marker='o', label='Robot Trajectory')
+    plt.scatter(x_desired[0], x_desired[1], color='red', marker='x', s=100, label='Target Position')
     plt.title('Optimal Control in Robot Positioning')
     plt.xlabel('X-axis')
     plt.ylabel('Y-axis')
