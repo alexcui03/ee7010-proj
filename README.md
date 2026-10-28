@@ -5,6 +5,11 @@
 - lab3: Optimal Control
     - lab3a: Simple Model (`packages/lab3/src/lab3/main.py`)
     - lab3b: Complex Model (`packages/lab3/src/lab3/main_complex.py`)
+- lab4: Model Predictive Control
+    - lab4a: Simple Model (`packages/lab4/src/lab4/main.py`)
+    - lab4b: Complex Model (`packages/lab4/src/lab4/main_complex.py`)
+- lab5: Sliding Mode Control (`packages/lab4/src/lab4/main.py`)
+- lab6: Adaptive Control (`packages/lab6/src/lab6/main.py`)
 
 ## How to Run
 
@@ -28,4 +33,8 @@ uv run --project packages/lab1 lab1
 uv run --project packages/lab2 lab2
 uv run --project packages/lab3 lab3a
 uv run --project packages/lab3 lab3b
+uv run --project packages/lab4 lab4a
+uv run --project packages/lab4 lab4b
+uv run --project packages/lab5 lab5
+uv run --project packages/lab6 lab6
 ```
