@@ -25,7 +25,6 @@ class Robot:
     def update(self, velocity: np.ndarray, dt: float):
         self.velocity = velocity
         self.position = self.position + velocity * dt
-        print(self.position)
 
     def simulate(
         self,
@@ -43,7 +42,8 @@ class Robot:
             times.append(current_time)
             current_time += dt
 
-            new_velocity = controller.update(self.velocity)
+            noise = np.random.normal(0, 0.01)
+            new_velocity = controller.update(self.velocity) + noise
             self.update(new_velocity, dt)
 
             velocity_history.append(self.velocity)
@@ -59,7 +59,6 @@ def main():
     robot = Robot(initial_velocity)
     controller = AdaptiveVelocityControl(0.1, target_velocity, 0.1)
     x_history, v_history = robot.simulate(controller, 10.0, 0.1)
-    print(x_history)
 
     # Plot
     plt.plot(range(len(v_history)), v_history, label='Actual Velocity', linestyle='-')
