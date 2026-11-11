@@ -10,6 +10,8 @@
     - lab4b: Complex Model (`packages/lab4/src/lab4/main_complex.py`)
 - lab5: Sliding Mode Control (`packages/lab4/src/lab4/main.py`)
 - lab6: Adaptive Control (`packages/lab6/src/lab6/main.py`)
+- lab7: Model Predictive Control (Velocity) (`packages/lab7/src/lab7/main.py`)
+- lab8: Adaptive Control (Velocity) (`packages/lab8/src/lab8/main.py`)
 
 ## How to Run
 
@@ -37,4 +39,6 @@ uv run --project packages/lab4 lab4a
 uv run --project packages/lab4 lab4b
 uv run --project packages/lab5 lab5
 uv run --project packages/lab6 lab6
+uv run --project packages/lab7 lab7
+uv run --project packages/lab8 lab8
 ```
