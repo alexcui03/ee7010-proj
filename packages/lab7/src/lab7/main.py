@@ -101,7 +101,6 @@ def main():
 
     # Plot (Path)
     plt.plot(range(num_steps + 1), x_history, label='Actual Path', linestyle='-')
-    # plt.axhline(y=v_desired[0], color='r', linestyle='--', label='Desired Velocity')
     plt.title('Model Predictive Control Example')
     plt.xlabel('Steps')
     plt.ylabel('Position')
