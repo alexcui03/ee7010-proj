@@ -15,6 +15,7 @@ members = [
     "lab5",
     "lab6",
     "lab7",
+    "lab8",
     "sjtu-ee7010",
 ]
 
@@ -520,6 +521,22 @@ requires-dist = [
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "numpy", specifier = ">=2.4.6" },
     { name = "scipy", specifier = ">=1.17.1" },
+]
+
+[[package]]
+name = "lab8"
+version = "0.1.0"
+source = { editable = "packages/lab8" }
+dependencies = [
+    { name = "matplotlib" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://mirror.sjtu.edu.cn/pypi/web/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.4", source = { registry = "https://mirror.sjtu.edu.cn/pypi/web/simple" }, marker = "python_full_version >= '3.12'" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "matplotlib", specifier = ">=3.11.2" },
+    { name = "numpy", specifier = ">=2.4.6" },
 ]
 
 [[package]]
