@@ -9,6 +9,7 @@ resolution-markers = [
 [manifest]
 members = [
     "lab1",
+    "lab11",
     "lab2",
     "lab3",
     "lab4",
@@ -406,6 +407,25 @@ dependencies = [
 requires-dist = [
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "numpy", specifier = ">=2.4.6" },
+]
+
+[[package]]
+name = "lab11"
+version = "0.1.0"
+source = { editable = "packages/lab11" }
+dependencies = [
+    { name = "matplotlib" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://mirror.sjtu.edu.cn/pypi/web/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.4", source = { registry = "https://mirror.sjtu.edu.cn/pypi/web/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://mirror.sjtu.edu.cn/pypi/web/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://mirror.sjtu.edu.cn/pypi/web/simple" }, marker = "python_full_version >= '3.12'" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "matplotlib", specifier = ">=3.11.2" },
+    { name = "numpy", specifier = ">=2.4.6" },
+    { name = "scipy", specifier = ">=1.17.1" },
 ]
 
 [[package]]
