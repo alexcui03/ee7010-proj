@@ -52,7 +52,7 @@ class Model:
 
         fault_mask = np.ones(self.motor_count)
         for i in range(self.motor_count):
-            if i in self.fault_motors:
+            if fault_status[i]:
                 fault_mask[i] = self.fault_severity
         masked_alloc_matrix = alloc_matrix * fault_mask
 
@@ -203,3 +203,6 @@ def main():
 
     plt.tight_layout()
     plt.show()
+
+if __name__ == '__main__':
+    main()
