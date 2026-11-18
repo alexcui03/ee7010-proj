@@ -12,6 +12,7 @@
 - lab6: Adaptive Control (`packages/lab6/src/lab6/main.py`)
 - lab7: Model Predictive Control (Velocity) (`packages/lab7/src/lab7/main.py`)
 - lab8: Adaptive Control (Velocity) (`packages/lab8/src/lab8/main.py`)
+- lab9: Realtime Model Predictive Control (Velocity) (`packages/lab9/src/lab9/main.py`)
 
 ## How to Run
 
@@ -41,4 +42,5 @@ uv run --project packages/lab5 lab5
 uv run --project packages/lab6 lab6
 uv run --project packages/lab7 lab7
 uv run --project packages/lab8 lab8
+uv run --project packages/lab9 lab9
 ```
