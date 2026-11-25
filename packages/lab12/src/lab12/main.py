@@ -42,7 +42,8 @@ class Grid:
             if self.is_valid(x, y):
                 neighbor = self.nodes[x][y]
                 # 对角线移动成本更高
-                cost = 1.4 if dx != 0 and dy != 0 else 1
+                # cost = 1.4 if dx != 0 and dy != 0 else 1
+                cost = 2 if dx != 0 and dy != 0 else 1
                 neighbors.append((neighbor, cost))
         return neighbors
 
