@@ -48,7 +48,9 @@ class Grid:
 
     def heuristic(self, node, goal):
         # 欧几里得距离
-        return math.sqrt((node.x - goal.x) ** 2 + (node.y - goal.y) ** 2)
+        # return math.sqrt((node.x - goal.x) ** 2 + (node.y - goal.y) ** 2)
+        # 曼哈顿距离
+        return abs(node.x - goal.x) + abs(node.y - goal.y)
 
 
 class PathPlanner:
@@ -394,7 +396,7 @@ class PathPlanner:
 
 def visualize(grid, path, visited, title="Path Planning"):
     """可视化路径规划结果"""
-    plt.figure(figsize=(10, 8))
+    plt.figure(figsize=(6, 6))
     plt.title(title)
 
     # 绘制障碍物
