@@ -253,19 +253,17 @@ class RRT:
 
     @staticmethod
     def obstacle_free(node, obstacleList, robot_radius):
+        if node is None: return False
 
-        if node is None:
-            return False
-
+        vec_d = np.array([node.path_x[1] - node.path_x[0], node.path_y[1] - node.path_y[0]])
         for (ox, oy, size) in obstacleList:
-            dx_list = [ox - x for x in node.path_x]
-            dy_list = [oy - y for y in node.path_y]
-            d_list = [dx * dx + dy * dy for (dx, dy) in zip(dx_list, dy_list)]
+            vec_f = np.array([ox - node.path_x[0], oy - node.path_y[0]])
+            proj_norm = np.clip(np.dot(vec_f, vec_d) / np.dot(vec_d, vec_d), 0, 1)
+            vec_r = vec_f - proj_norm * vec_d
+            if np.dot(vec_r, vec_r) <= (size + robot_radius) ** 2:
+                return False
 
-            if min(d_list) <= (size + robot_radius) ** 2:
-                return False  # collision
-
-        return True  # safe
+        return True
 
     @staticmethod
     def calc_distance_and_angle(from_node, to_node):

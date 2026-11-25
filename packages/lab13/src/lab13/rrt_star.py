@@ -21,9 +21,11 @@ class RRTStar(RRT):
             expand_dis=3.0,
             goal_sample_rate=20,
             max_iter=50000,
+            play_area=None,
             connect_circle_dist=50.0,
             search_until_max_iter=False,
-            robot_radius=0.0):
+            robot_radius=0.0,
+            neighbour_radius=5.0):
         """
         Setting Parameter
 
@@ -35,10 +37,14 @@ class RRTStar(RRT):
         """
         super().__init__(start, goal, obstacle_list, rand_area, expand_dis,
                           goal_sample_rate, max_iter,
-                         robot_radius=robot_radius)
+                         robot_radius=robot_radius, play_area=play_area)
         self.connect_circle_dist = connect_circle_dist
         self.goal_node = self.Node(goal[0], goal[1])
         self.search_until_max_iter = search_until_max_iter
+        self.neighbour_radius = neighbour_radius
+
+    def distance_cost(self, node_x: Node, node_y: Node) -> float:
+        return math.hypot(node_x.x - node_y.x, node_x.y - node_y.y);
 
     def planning(self, animation=True, camera=None):
         """
@@ -54,13 +60,14 @@ class RRTStar(RRT):
             # print("Iter:", i, ", number of nodes:", len(self.node_list))
             rnd = self.sample_free()
             nearest_ind = self.get_nearest_node_index(self.node_list, rnd)
-            new_node = self.steer(self.node_list[nearest_ind], rnd,
-                                  self.expand_dis)
+            new_node = self.steer(self.node_list[nearest_ind], rnd, self.expand_dis)
             near_node = self.node_list[nearest_ind]
-            # 计算代价,欧氏距离
-            new_node.cost = near_node.cost + math.hypot(new_node.x-near_node.x, new_node.y-near_node.y)
 
-            if self.obstacle_free(new_node, self.obstacle_list, self.robot_radius):
+            # 计算代价
+            new_node.cost = self.calc_new_cost(near_node, new_node)
+
+            if self.is_inside_play_area(new_node, self.play_area) and \
+                    self.obstacle_free(new_node, self.obstacle_list, self.robot_radius):
                 near_inds = self.find_near_nodes(new_node) # 找到x_new的邻近节点
                 node_with_updated_parent = self.choose_parent(new_node, near_inds) # 重新选择父节点
                 # 如果父节点更新了
@@ -170,8 +177,7 @@ class RRTStar(RRT):
         r = self.connect_circle_dist * math.sqrt((math.log(nnode) / nnode))
         # if expand_dist exists, search vertices in a range no more than
         # expand_dist
-        if hasattr(self, 'expand_dis'):
-            r = min(r, self.expand_dis)
+        r = min(r, self.neighbour_radius)
         dist_list = [(node.x - new_node.x)**2 + (node.y - new_node.y)**2
                      for node in self.node_list]
         near_inds = [dist_list.index(i) for i in dist_list if i <= r**2]
@@ -215,11 +221,9 @@ class RRTStar(RRT):
                 self.propagate_cost_to_leaves(new_node)
 
     def calc_new_cost(self, from_node, to_node):
-        d, _ = self.calc_distance_and_angle(from_node, to_node)
-        return from_node.cost + d
+        return from_node.cost + self.distance_cost(from_node, to_node)
 
     def propagate_cost_to_leaves(self, parent_node):
-
         for node in self.node_list:
             if node.parent == parent_node:
                 node.cost = self.calc_new_cost(parent_node, node)

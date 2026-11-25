@@ -4,7 +4,8 @@ from .rrt import RRT
 from .rrt_star import RRTStar
 
 def main():
-    Method = RRTStar
+    # Method = RRT
+    Method = lambda *args, **kwargs: RRTStar(*args, **kwargs, neighbour_radius=5.0)
 
     gx = 6.0
     gy = 10.0
@@ -18,7 +19,7 @@ def main():
     # ====Search Path with RRT====
     obstacleList = [
         (5, 5, 1),
-        (3, 6, 2),
+        # (3, 6, 2),
         (3, 8, 2),
         (3, 10, 2),
         (7, 5, 2),
@@ -33,7 +34,9 @@ def main():
         rand_area=[-2, 15],
         obstacle_list=obstacleList,
         play_area=[-2, 12, 0, 14],
-        robot_radius=0.8
+        robot_radius=0.5,
+        expand_dis=1,
+        max_iter = 1000
     )
     path = rrt.planning(animation=show_animation, camera=camera)
 
