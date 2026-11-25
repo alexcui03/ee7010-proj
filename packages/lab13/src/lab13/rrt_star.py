@@ -44,7 +44,8 @@ class RRTStar(RRT):
         self.neighbour_radius = neighbour_radius
 
     def distance_cost(self, node_x: Node, node_y: Node) -> float:
-        return math.hypot(node_x.x - node_y.x, node_x.y - node_y.y);
+        # return math.hypot(node_x.x - node_y.x, node_x.y - node_y.y)
+        return abs(node_x.x - node_y.x) + abs(node_x.y - node_y.y)
 
     def planning(self, animation=True, camera=None):
         """
