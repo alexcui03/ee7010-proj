@@ -25,7 +25,7 @@ def bezier_path(control_points: np.ndarray, dt: float = 0.1) -> np.ndarray:
         for t in np.linspace(0, 1, int(1 / dt) + 1)
     ])
 
-def ploy_path(init_state: np.ndarray, final_state: np.ndarray, dt: float = 0.1) -> np.ndarray:
+def poly_path(init_state: np.ndarray, final_state: np.ndarray, dt: float = 0.1) -> np.ndarray:
     t0 = 0
     t1 = 1
     coeff_mat = np.array([
@@ -67,7 +67,7 @@ def main_poly():
         [velocity, 0],
         [accelerate, 0]
     ])
-    path = ploy_path(init_state, final_state, dt=DT)
+    path = poly_path(init_state, final_state, dt=DT)
 
     axes = fig.gca()
     axes.plot(path[:, 0], path[:, 1], 'g')
