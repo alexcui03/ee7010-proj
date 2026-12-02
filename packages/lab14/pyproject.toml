@@ -13,7 +13,8 @@ dependencies = [
 ]
 
 [project.scripts]
-lab14 = "lab14:main.main"
+poly = "lab14:main.main_poly"
+bezier = "lab14:main.main_bezier"
 
 [build-system]
 requires = ["uv_build>=0.13.1,<0.14.0"]

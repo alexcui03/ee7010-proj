@@ -15,6 +15,16 @@ def road_figure(road_width: float, road_length: float, padding: float = 0):
     plt.gca().set_aspect('equal')
     return fig
 
+def bezier_path(control_points: np.ndarray, dt: float = 0.1) -> np.ndarray:
+    order = len(control_points) - 1
+    index = np.arange(1, order + 1)
+    combine = np.concat([[1], np.cumprod((order - index + 1) / index)])
+    k = np.arange(order + 1)
+    return np.array([
+        (combine * (t ** k) * ((1 - t) ** (order - k))) @ control_points
+        for t in np.linspace(0, 1, int(1 / dt) + 1)
+    ])
+
 def ploy_path(init_state: np.ndarray, final_state: np.ndarray, dt: float = 0.1) -> np.ndarray:
     t0 = 0
     t1 = 1
@@ -38,30 +48,49 @@ def ploy_path(init_state: np.ndarray, final_state: np.ndarray, dt: float = 0.1) 
         for t in np.linspace(0, 1, int(1 / dt) + 1)
     ])
 
-def main():
-    road_width = 3.5
-    road_length = 50
-    dt = 0.01
-    fig = road_figure(road_width, road_length, padding=5)
+ROAD_WIDTH = 3.5
+ROAD_LENGTH = 50
+DT = 0.01
+
+def main_poly():
+    fig = road_figure(ROAD_WIDTH, ROAD_LENGTH, padding=5)
 
     velocity = 25
     accelerate = 0
     init_state = np.array([
-        [0, -road_width / 2],
+        [0, -ROAD_WIDTH / 2],
         [velocity, 0],
         [accelerate, 0]
     ])
     final_state = np.array([
-        [road_length, road_width / 2],
+        [ROAD_LENGTH, ROAD_WIDTH / 2],
         [velocity, 0],
         [accelerate, 0]
     ])
-    path = ploy_path(init_state, final_state, dt=dt)
+    path = ploy_path(init_state, final_state, dt=DT)
 
     axes = fig.gca()
     axes.plot(path[:, 0], path[:, 1], 'g')
 
     plt.show()
 
+def main_bezier():
+    fig = road_figure(ROAD_WIDTH, ROAD_LENGTH, padding=5)
+
+    control_points = np.array([
+        [0, -ROAD_WIDTH / 2],
+        [ROAD_LENGTH / 2, -ROAD_WIDTH / 2],
+        [ROAD_LENGTH / 2, ROAD_WIDTH / 2],
+        [ROAD_LENGTH, ROAD_WIDTH / 2]
+    ])
+    path = bezier_path(control_points, dt=DT)
+
+    axes = fig.gca()
+    axes.plot(control_points[:, 0], control_points[:, 1], 'rx')
+    plt.plot(control_points[:, 0], control_points[:, 1], 'r')
+    axes.plot(path[:, 0], path[:, 1], 'g')
+
+    plt.show()
+
 if __name__=='__main__':
-    main()
+    main_poly()
