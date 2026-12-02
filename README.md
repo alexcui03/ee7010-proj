@@ -15,6 +15,9 @@
 - lab9: Realtime Model Predictive Control (Velocity) (`packages/lab9/src/lab9/main.py`)
 - lab10: NN-based Control (`packages/lab10/src/lab10/main.py`)
 - lab11: Fault Tolerant Control (`packages/lab11/src/lab11/main.py`)
+- lab12: Path Planning (Dijkstra, A*, Bellman-Ford, D*, D*-Lite) (`packages/lab12/src/lab12/main.py`)
+- lab13: RRT and RRT* Planning (`packages/lab13/src/lab13/main.py`)
+- lab14: Bezier and Polynomial Curve (`packages/lab14/src/lab14/main.py`)
 
 ## How to Run
 
@@ -47,4 +50,8 @@ uv run --project packages/lab8 lab8
 uv run --project packages/lab9 lab9
 uv run --project packages/lab10 lab10
 uv run --project packages/lab11 lab11
+uv run --project packages/lab12 lab12
+uv run --project packages/lab13 lab13
+uv run --project packages/lab14 poly
+uv run --project packages/lab14 bezier
 ```
