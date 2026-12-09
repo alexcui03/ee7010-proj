@@ -10,11 +10,13 @@ requires-python = ">=3.11"
 dependencies = [
     "matplotlib>=3.11.2",
     "numpy>=2.4.6",
+    "scipy>=1.17.1",
     "torch>=2.15.0",
 ]
 
 [project.scripts]
 rl = "lab17.rl:main"
+dt = "lab17.dt:main"
 nn = "lab17.nn:main"
 
 [build-system]
