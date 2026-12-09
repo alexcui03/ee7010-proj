@@ -17,6 +17,9 @@ members = [
     "lab12",
     "lab13",
     "lab14",
+    "lab15",
+    "lab16",
+    "lab17",
     "lab2",
     "lab3",
     "lab4",
@@ -834,6 +837,40 @@ requires-dist = [
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "numpy", specifier = ">=2.4.6" },
 ]
+
+[[package]]
+name = "lab15"
+version = "0.1.0"
+source = { editable = "packages/lab15" }
+dependencies = [
+    { name = "matplotlib" },
+    { name = "networkx", version = "3.6.1", source = { registry = "https://pypi.org/simple/" }, marker = "python_full_version < '3.12'" },
+    { name = "networkx", version = "3.7", source = { registry = "https://pypi.org/simple/" }, marker = "python_full_version >= '3.12'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple/" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple/" }, marker = "python_full_version >= '3.12'" },
+    { name = "scikit-fuzzy" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple/" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple/" }, marker = "python_full_version >= '3.12'" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "matplotlib", specifier = ">=3.11.2" },
+    { name = "networkx", specifier = ">=3.6.1" },
+    { name = "numpy", specifier = ">=2.4.6" },
+    { name = "scikit-fuzzy", specifier = ">=0.5.0" },
+    { name = "scipy", specifier = ">=1.17.1" },
+]
+
+[[package]]
+name = "lab16"
+version = "0.1.0"
+source = { editable = "packages/lab16" }
+
+[[package]]
+name = "lab17"
+version = "0.1.0"
+source = { editable = "packages/lab17" }
 
 [[package]]
 name = "lab2"
