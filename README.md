@@ -18,6 +18,14 @@
 - lab12: Path Planning (Dijkstra, A*, Bellman-Ford, D*, D*-Lite) (`packages/lab12/src/lab12/main.py`)
 - lab13: RRT and RRT* Planning (`packages/lab13/src/lab13/main.py`)
 - lab14: Bezier and Polynomial Curve (`packages/lab14/src/lab14/main.py`)
+    - bezier: Bezier Curve
+    - poly: Polynomial Curve
+- lab15: Fuzzy Adaptive PID Control (`packages/lab15/src/lab15/main.py`)
+- lab16: Fractional-Order PID Control (`packages/lab16/lab16/main.py`)
+- lab17: PID Auto-Tuning
+    - rl: Reinforcement Learning
+    - dt: Digital Twin
+    - nn: Neural Network
 
 ## How to Run
 
