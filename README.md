@@ -26,6 +26,7 @@
     - rl: Reinforcement Learning
     - dt: Digital Twin
     - nn: Neural Network
+- lab18: Acceleration Control (`packages/lab18/src/lab18/main.py`)
 
 ## How to Run
 
