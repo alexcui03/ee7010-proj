@@ -21,11 +21,11 @@
     - bezier: Bezier Curve
     - poly: Polynomial Curve
 - lab15: Fuzzy Adaptive PID Control (`packages/lab15/src/lab15/main.py`)
-- lab16: Fractional-Order PID Control (`packages/lab16/lab16/main.py`)
+- lab16: Fractional-Order PID Control (`packages/lab16/src/lab16/main.py`)
 - lab17: PID Auto-Tuning
-    - rl: Reinforcement Learning
-    - dt: Digital Twin
-    - nn: Neural Network
+    - rl: Reinforcement Learning (`packages/lab17/src/lab17/rl.py`)
+    - dt: Digital Twin (`packages/lab17/src/lab17/dt.py`)
+    - nn: Neural Network (`packages/lab17/src/lab17/nn.py`)
 - lab18: Acceleration Control (`packages/lab18/src/lab18/main.py`)
 
 ## How to Run
