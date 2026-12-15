@@ -77,7 +77,7 @@ class ControlSystem:
 
         def objective(u_seq, x_current):
             """MPC优化目标函数"""
-            cost = 0
+            cost = np.array([[0.0]])
             x_pred = x_current.copy().reshape(-1, 1)  # 确保x_pred是列向量
 
             for i in range(N):
