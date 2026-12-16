@@ -74,28 +74,32 @@ def main():
     signal_length = 1000
     sequence_length = 200
     sequence_stride = 20
-    batch_size = 16
-    print_interval = 1 if epochs <= 50 else 50
+    batch_size = 128
+    print_interval = 1 if epochs <= 10 else 10
+
+    use_cuda = torch.cuda.is_available()
+    device = torch.device('cuda' if use_cuda else 'cpu')
+    print(f'Using device: {device}')
 
     # Model
-    model = VibrationCNN(sequence_length)
-    criterion = nn.MSELoss()
+    model = VibrationCNN(sequence_length).to(device)
+    criterion = nn.MSELoss().to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
     if not train_required and os.path.isfile(model_path):
-        state_dict = torch.load(model_path, map_location='cpu', weights_only=True)
+        state_dict = torch.load(model_path, map_location=device, weights_only=True)
         model.load_state_dict(state_dict)
 
     if train_required:
         # Prepare dataset
         signal_sequences: list[np.ndarray] = []
-        t, signal = generate_vibration_data(signal_length * 10)
+        t, signal = generate_vibration_data(signal_length * 50)
         for start_index in range(0, len(signal) - sequence_length + 1, sequence_stride):
             signal_sequences.append(signal[start_index : start_index + sequence_length])
 
         dataset = torch.utils.data.TensorDataset(
             torch.from_numpy(np.array(signal_sequences)).float().unsqueeze(1)
         )
-        data_loader = torch.utils.data.DataLoader(dataset, batch_size, shuffle=True)
+        data_loader = torch.utils.data.DataLoader(dataset, batch_size, shuffle=True, pin_memory=use_cuda)
 
         # Train
         loss_history: list = []
@@ -105,6 +109,7 @@ def main():
             total_count = 0
             for (batch, ) in data_loader:
                 optimizer.zero_grad()
+                batch = batch.to(device, non_blocking=True)
                 features, reconstructed = model(batch)
                 loss = criterion(reconstructed, batch)
                 loss.backward()
@@ -130,8 +135,9 @@ def main():
             for start_index in range(0, signal_length - sequence_length + 1, sequence_length):
                 batch_signal = signal[start_index : start_index + sequence_length]
                 batch_tensor = torch.from_numpy(batch_signal).float().unsqueeze(0).unsqueeze(1)
+                batch_tensor = batch_tensor.to(device, non_blocking=True)
                 features, reconstructed = model(batch_tensor)
-                reconstructed_signal[start_index : start_index + sequence_length] = reconstructed.squeeze().numpy()
+                reconstructed_signal[start_index : start_index + sequence_length] = reconstructed.cpu().squeeze().numpy()
 
                 loss = criterion(reconstructed, batch_tensor)
                 total_loss += loss.item() * batch_tensor.size(0)
