@@ -14,7 +14,7 @@ def generate_vibration_data(time_steps=1000, noise_level=0.1):
     - 正常运动：正弦曲线叠加小噪声
     - 异常振动：随机注入高频冲击（模拟机械抖振）
     """
-    t = np.linspace(0, 10, time_steps)
+    t = np.linspace(0, 10 * time_steps / 1000, time_steps)
     # 基础运动加速度（正弦模拟）
     base_acc = np.sin(2 * np.pi * 1 * t) + 0.5 * np.cos(2 * np.pi * 3 * t)
     # 注入异常振动（10% 概率出现高频冲击）
@@ -67,7 +67,7 @@ class VibrationCNN(nn.Module):
 
 
 def main():
-    epochs = 1000
+    epochs = 100
     signal_length = 1000
     sequence_length = 200
     sequence_stride = 20
@@ -80,8 +80,8 @@ def main():
 
     # Prepare dataset
     signal_sequences: list[np.ndarray] = []
-    t, signal = generate_vibration_data(signal_length)
-    for start_index in range(0, signal_length - sequence_length + 1, sequence_stride):
+    t, signal = generate_vibration_data(signal_length * 10)
+    for start_index in range(0, len(signal) - sequence_length + 1, sequence_stride):
         signal_sequences.append(signal[start_index : start_index + sequence_length])
 
     dataset = torch.utils.data.TensorDataset(
@@ -134,7 +134,9 @@ def main():
 
     # Reconstruct original signal
     model.eval()
-    reconstructed_signal, average_loss = evaluate_model(signal)
+    # test_signal = signal
+    t, test_signal = generate_vibration_data(1000)
+    reconstructed_signal, average_loss = evaluate_model(test_signal)
 
     # Plot Ave. Loss
     plt.figure(figsize=(10, 3))
