@@ -4,7 +4,8 @@ import cvxpy as cp
 import torch
 import torch.nn as nn
 from torch.optim import Adam
-plt.rcParams['font.family']='Microsoft YaHei'#或其他支持特殊字符的字体
+
+plt.rcParams['font.family']='Microsoft YaHei'
 plt.rcParams['font.sans-serif']=['Microsoft YaHei']
 
 # ================ 1. 压电作动器系统模型 ================
@@ -19,10 +20,16 @@ class PiezoSystem:
         self.m = 1.0  # 质量
         self.k = 100.0  # 刚度
         self.c = 1.0  # 阻尼
+        self.kv = 15.0  # 压电作动器电压->作动力增益 (N/V)，原为1.0，力不够（见下）
+
+        # Bouc-Wen 模型参数
+        self.h_alpha = 0.7   # 迟滞环宽度系数
+        self.h_A, self.h_beta, self.h_gamma = 0.2, 0.1, 0.1
+        self.z_h = 0.0       # 迟滞内部状态
 
         # 状态空间模型
         self.A = np.array([[0, 1], [-self.k / self.m, -self.c / self.m]])
-        self.B = np.array([[0], [1 / self.m]])
+        self.B = np.array([[0], [self.h_alpha * self.kv / self.m]])
 
         # 离散化
         self.Ad = np.eye(2) + self.A * dt
@@ -40,12 +47,20 @@ class PiezoSystem:
         # 真实场景需收集电压-位移数据训练模型
         return model
 
+    def bouc_wen_hysteresis(self, u):
+        du = u - self.last_voltage
+        dz = self.h_A * du - self.h_beta * abs(du) * self.z_h - self.h_gamma * du * abs(self.z_h)
+        self.z_h = self.z_h + dz
+        f = self.h_alpha * self.kv * u + (1 - self.h_alpha) * self.kv * self.z_h
+        return f
+
     def step(self, u):
         """系统一步更新"""
-        # 考虑迟滞效应的实际输入（通过神经网络预测）
-        input_tensor = torch.tensor([[u, self.last_voltage]], dtype=torch.float32)
-        with torch.no_grad():
-            u_actual = self.hysteresis_nn(input_tensor).item()
+        # 考虑迟滞效应的实际输入
+        # input_tensor = torch.tensor([[u, self.last_voltage]], dtype=torch.float32)
+        # with torch.no_grad():
+        #     u_actual = self.hysteresis_nn(input_tensor).item()
+        u_actual = self.bouc_wen_hysteresis(u)
 
         # 状态更新
         self.x = self.Ad @ self.x + self.Bd * u_actual
@@ -108,8 +123,9 @@ class ModelPredictiveController:
             else:
                 constraints.append(x[:, t + 1] == self.system.Ad @ x[:, t])
 
-            # 目标函数
-            objective += cp.quad_form(x[:, t] - x_ref.flatten(), self.Q)
+            # 目标函数（使用预测时域内对应的未来参考 x_ref[:, t]）
+            objective += cp.quad_form(x[:, t] - x_ref[:, t], self.Q)
+            # objective += cp.quad_form(x[:, t] - x_ref.flatten(), self.Q)
             if t < self.Nc:
                 objective += self.R * u[t, 0] ** 2
 
@@ -127,14 +143,50 @@ class ModelPredictiveController:
             return 0.0
 
 
+def plot_hysteresis_response(system: PiezoSystem):
+    freq = 1.0
+    amp = 1.0
+    cycles = 3.0
+    n = int(cycles / freq / system.dt)
+    t = np.arange(n) * system.dt
+    u = amp * np.sin(2 * np.pi * freq * t)
+
+    y = np.zeros(n)
+    system.z_h, system.last_voltage = 0.0, 0.0
+    for k in range(n):
+        y[k] = system.bouc_wen_hysteresis(u[k]) / system.kv
+    system.z_h, system.last_voltage = 0.0, 0.0
+
+    m = t >= t[-1] - 1.0 / freq
+    fig, ax = plt.subplots(1, 2, figsize=(16, 4.5))
+    ax[0].plot(u[m], y[m], 'b-', lw=0.8, label='迟滞输出 y')
+    ax[0].plot(u, u, 'k:', lw=0.8, label='线性增益 y = u')
+    ax[0].set_xlabel('控制电压 u (V)')
+    ax[0].set_ylabel('迟滞输出 y')
+    ax[0].set_title(f'迟滞环（{freq} Hz, {amp} V）')
+    ax[0].legend(); ax[0].grid(True)
+
+    ax[1].plot(t, u, 'g--', label='电压 u(t)')
+    ax[1].plot(t, y, 'b-', label='迟滞输出 y(t)')
+    ax[1].set_xlabel('时间 (s)')
+    ax[1].set_title('时域响应')
+    ax[1].legend(); ax[1].grid(True)
+    fig.tight_layout()
+    return fig
+
+
 # ================ 4. 主控制循环 ================
 def main():
     # 初始化系统和控制器
     system = PiezoSystem(dt=0.001)
     controller = ModelPredictiveController(system, Np=20, Nc=10, umax=5.0)
 
+    plot_hysteresis_response(system)
+    plt.show()
+    exit(-1)
+
     # 仿真参数
-    simulation_time = 5.0
+    simulation_time = 1.0
     dt = system.dt
     time_steps = int(simulation_time / dt)
 
@@ -143,6 +195,7 @@ def main():
     x_ref = np.zeros((2, time_steps))
     x_ref[0, :] = 0.5 * np.sin(2 * np.pi * 1 * t)  # 位置参考
     x_ref[1, :] = np.pi * np.cos(2 * np.pi * 1 * t)  # 速度参考
+    x_ref_pad = np.concatenate([x_ref, x_ref[:, :controller.Np]], axis=1)
 
     # 记录结果
     x_history = np.zeros((2, time_steps))
@@ -155,8 +208,10 @@ def main():
         x_ref_current = x_ref[:, i:i + 1]
         x_ref_history[:, i] = x_ref_current.flatten()
 
-        # 应用MPC控制
-        u = controller.solve_mpc(system.x, x_ref_current)
+        # 应用MPC控制（输入：当前状态 + 预测时域内的未来参考）
+        x_ref_window = x_ref_pad[:, i:i + controller.Np]
+        u = controller.solve_mpc(system.x, x_ref_window)
+        # u = controller.solve_mpc(system.x, x_ref_current)
         u_history[i] = u
 
         # 更新系统状态
