@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 import numpy as np
 import matplotlib.pyplot as plt
+import os
 
 
 plt.rcParams['font.family']='Microsoft YaHei'
@@ -67,6 +68,8 @@ class VibrationCNN(nn.Module):
 
 
 def main():
+    model_path = 'model_weights.pth'
+    train_required = True
     epochs = 100
     signal_length = 1000
     sequence_length = 200
@@ -74,42 +77,47 @@ def main():
     batch_size = 16
     print_interval = 1 if epochs <= 50 else 50
 
+    # Model
     model = VibrationCNN(sequence_length)
     criterion = nn.MSELoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+    if not train_required and os.path.isfile(model_path):
+        state_dict = torch.load(model_path, map_location='cpu', weights_only=True)
+        model.load_state_dict(state_dict)
 
-    # Prepare dataset
-    signal_sequences: list[np.ndarray] = []
-    t, signal = generate_vibration_data(signal_length * 10)
-    for start_index in range(0, len(signal) - sequence_length + 1, sequence_stride):
-        signal_sequences.append(signal[start_index : start_index + sequence_length])
+    if train_required:
+        # Prepare dataset
+        signal_sequences: list[np.ndarray] = []
+        t, signal = generate_vibration_data(signal_length * 10)
+        for start_index in range(0, len(signal) - sequence_length + 1, sequence_stride):
+            signal_sequences.append(signal[start_index : start_index + sequence_length])
 
-    dataset = torch.utils.data.TensorDataset(
-        torch.from_numpy(np.array(signal_sequences)).float().unsqueeze(1)
-    )
-    data_loader = torch.utils.data.DataLoader(dataset, batch_size, shuffle=True)
+        dataset = torch.utils.data.TensorDataset(
+            torch.from_numpy(np.array(signal_sequences)).float().unsqueeze(1)
+        )
+        data_loader = torch.utils.data.DataLoader(dataset, batch_size, shuffle=True)
 
-    # Train
-    loss_history: list = []
-    model.train()
-    for epoch in range(epochs):
-        total_loss = 0
-        total_count = 0
-        for (batch, ) in data_loader:
-            optimizer.zero_grad()
-            features, reconstructed = model(batch)
-            loss = criterion(reconstructed, batch)
-            loss.backward()
-            optimizer.step()
+        # Train
+        loss_history: list = []
+        model.train()
+        for epoch in range(epochs):
+            total_loss = 0
+            total_count = 0
+            for (batch, ) in data_loader:
+                optimizer.zero_grad()
+                features, reconstructed = model(batch)
+                loss = criterion(reconstructed, batch)
+                loss.backward()
+                optimizer.step()
 
-            total_loss += loss.item() * batch.size(0)
-            total_count += batch.size(0)
+                total_loss += loss.item() * batch.size(0)
+                total_count += batch.size(0)
 
-        # print loss
-        average_loss = total_loss / total_count
-        loss_history.append(average_loss)
-        if (epoch + 1) % print_interval == 0:
-            print(f"Epoch [{epoch + 1}/{epochs}]: Ave. Loss = {average_loss:.6f}")
+            # print loss
+            average_loss = total_loss / total_count
+            loss_history.append(average_loss)
+            if (epoch + 1) % print_interval == 0:
+                print(f"Epoch [{epoch + 1}/{epochs}]: Ave. Loss = {average_loss:.6f}")
 
     # Helper function to evaluate model
     def evaluate_model(signal: np.ndarray):
@@ -134,17 +142,23 @@ def main():
 
     # Reconstruct original signal
     model.eval()
-    # test_signal = signal
-    t, test_signal = generate_vibration_data(1000)
+    # t, test_signal = t[0 : signal_length], signal[0 : signal_length]
+    t, test_signal = generate_vibration_data(signal_length)
     reconstructed_signal, average_loss = evaluate_model(test_signal)
+    print(f'Average Loss: {average_loss}')
+
+    # Save model
+    if train_required:
+        torch.save(model.state_dict(), model_path)
 
     # Plot Ave. Loss
-    plt.figure(figsize=(10, 3))
-    plt.semilogy(loss_history)
-    plt.xlim(0, len(loss_history))
-    plt.xlabel('Epoch')
-    plt.ylabel('Loss')
-    plt.title('Average Loss')
+    if train_required:
+        plt.figure(figsize=(10, 3))
+        plt.semilogy(loss_history)
+        plt.xlim(0, len(loss_history))
+        plt.xlabel('Epoch')
+        plt.ylabel('Loss')
+        plt.title('Average Loss')
 
     ylim_top = max(max(test_signal), max(reconstructed_signal)) * 1.1
     ylim_bottom = min(min(test_signal), min(reconstructed_signal)) * 1.1
