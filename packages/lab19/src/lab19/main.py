@@ -136,33 +136,35 @@ def main():
     model.eval()
     reconstructed_signal, average_loss = evaluate_model(signal)
 
-    # Plot results
-    plt.figure(figsize=(12, 8))
-
-    # Original signals
-    plt.subplot(3, 1, 1)
-    plt.plot(t, signal)
-    plt.xlim(t[0], t[-1])
-    plt.xlabel('Time (s)')
-    plt.ylabel('Acceleration (m/s²)')
-    plt.title('Original Signal')
-
-    # Ave. Loss
-    plt.subplot(3, 1, 2)
+    # Plot Ave. Loss
+    plt.figure(figsize=(10, 3))
     plt.semilogy(loss_history)
     plt.xlim(0, len(loss_history))
     plt.xlabel('Epoch')
     plt.ylabel('Loss')
     plt.title('Average Loss')
 
+    ylim_top = max(max(test_signal), max(reconstructed_signal)) * 1.1
+    ylim_bottom = min(min(test_signal), min(reconstructed_signal)) * 1.1
+
+    # Original signals
+    plt.figure(figsize=(10, 6))
+    plt.subplot(2, 1, 1)
+    plt.plot(t, test_signal)
+    plt.xlim(t[0], t[-1])
+    plt.ylim(ylim_bottom, ylim_top)
+    plt.xlabel('Time (s)')
+    plt.ylabel('Acceleration (m/s²)')
+    plt.title('Original Signal')
+
     # Reconsturcted signals
-    plt.subplot(3, 1, 3)
+    plt.subplot(2, 1, 2)
     plt.plot(t, reconstructed_signal)
     plt.xlim(t[0], t[-1])
+    plt.ylim(ylim_bottom, ylim_top)
     plt.xlabel('Time (s)')
     plt.ylabel('Acceleration (m/s²)')
     plt.title('Reconstructed Signal')
-
     plt.tight_layout()
     plt.show()
 
