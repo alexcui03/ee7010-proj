@@ -27,6 +27,8 @@
     - dt: Digital Twin (`packages/lab17/src/lab17/dt.py`)
     - nn: Neural Network (`packages/lab17/src/lab17/nn.py`)
 - lab18: Acceleration Control (`packages/lab18/src/lab18/main.py`)
+- lab19: CNN-based Vibration Detection (`packages/lab19/src/lab19/main.py`)
+- lab20: MPC for Piezo System (`packages/lab20/src/lab20/main.py`)
 
 ## How to Run
 
