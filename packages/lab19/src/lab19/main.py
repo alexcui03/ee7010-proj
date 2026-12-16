@@ -111,14 +111,30 @@ def main():
         if (epoch + 1) % print_interval == 0:
             print(f"Epoch [{epoch + 1}/{epochs}]: Ave. Loss = {average_loss:.6f}")
 
+    # Helper function to evaluate model
+    def evaluate_model(signal: np.ndarray):
+        signal_length = len(signal)
+        reconstructed_signal = np.zeros_like(signal)
+        total_loss = 0
+        total_count = 0
+
+        with torch.no_grad():
+            for start_index in range(0, signal_length - sequence_length + 1, sequence_length):
+                batch_signal = signal[start_index : start_index + sequence_length]
+                batch_tensor = torch.from_numpy(batch_signal).float().unsqueeze(0).unsqueeze(1)
+                features, reconstructed = model(batch_tensor)
+                reconstructed_signal[start_index : start_index + sequence_length] = reconstructed.squeeze().numpy()
+
+                loss = criterion(reconstructed, batch_tensor)
+                total_loss += loss.item() * batch_tensor.size(0)
+                total_count += batch_tensor.size(0)
+
+        average_loss = total_loss / total_count
+        return reconstructed_signal, average_loss
+
     # Reconstruct original signal
     model.eval()
-    with torch.no_grad():
-        reconstructed_signal = np.zeros_like(signal)
-        for i in range(signal_length // sequence_length):
-            batch_signal = signal[i * sequence_length : (i + 1) * sequence_length]
-            features, reconstructed = model(torch.from_numpy(batch_signal).float().unsqueeze(0).unsqueeze(1))
-            reconstructed_signal[i * sequence_length : (i + 1) * sequence_length] = reconstructed.squeeze().numpy()
+    reconstructed_signal, average_loss = evaluate_model(signal)
 
     # Plot results
     plt.figure(figsize=(12, 8))
