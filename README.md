@@ -30,6 +30,7 @@
 - lab19: CNN-based Vibration Detection (`packages/lab19/src/lab19/main.py`)
 - lab20: MPC for Piezo System (`packages/lab20/src/lab20/main.py`)
 - lab21: High-Precision Control of Piezo System (`packages/lab21/src/lab21/main.py`)
+- lab22: AVC based on MPC and KF (`packages/lab22/src/lab22/main.py`)
 
 ## How to Run
 
