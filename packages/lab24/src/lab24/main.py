@@ -37,12 +37,13 @@ class Obstacle:
         self.radius = radius
 
 
-def compute_safety_barrier(robot_state, obstacles, r_safe=0.5):
+def compute_safety_barrier(robot_state, obstacles: list[Obstacle], r_safe=0.5):
     """计算安全屏障函数值h(x)和其导数dh/dt"""
     x, y, vx, vy = robot_state
 
     # 计算到最近障碍物的距离
     min_distance = float('inf')
+    closest_obs: Obstacle
     for obs in obstacles:
         dx = x - obs.x
         dy = y - obs.y
@@ -52,7 +53,7 @@ def compute_safety_barrier(robot_state, obstacles, r_safe=0.5):
             closest_obs = obs
 
     # 安全屏障函数值
-    h = min_distance - obs.radius - r_safe
+    h = min_distance - closest_obs.radius - r_safe
 
     # 计算h的时间导数
     if min_distance > 0:  # 避免除以零
@@ -60,7 +61,8 @@ def compute_safety_barrier(robot_state, obstacles, r_safe=0.5):
     else:
         dh_dt = 0
 
-    return h, dh_dt, closest_obs
+    return h ** 3, 3 * h ** 2 * dh_dt, closest_obs
+    # return h, dh_dt, closest_obs
 
 
 def cbf_qp_controller(robot_state, obstacles, target, dt, r_safe=0.5, alpha=2.0, u_max=1.0):
@@ -279,7 +281,7 @@ def simulate(save_animation=False, animation_path='cbf_obstacle_avoidance.gif'):
 
 def main():
     # 设置为True以保存动画
-    simulate(save_animation=True, animation_path='results/cbf_obstacle_avoidance.gif')
+    simulate(save_animation=False, animation_path='results/cbf_obstacle_avoidance.gif')
 
 
 if __name__ == "__main__":
