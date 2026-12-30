@@ -1,4 +1,6 @@
-# Labs for EE7010
+# Labs for EE7010: Motion Control Systems
+
+Most of codes are based on the example code given by course EE7010 (2026-2027 Fall), and I have made some bug fixes and new features to it. Some labs only requires student to analysis the code and write a report to it, their code implement are not prooved to be correct, which may include severe issues.
 
 - lab1: PID Control (`packages/lab1/src/lab1/main.py`)
 - lab2: Fuzzy Control (`packages/lab2/src/lab2/main.py`)
@@ -31,6 +33,9 @@
 - lab20: MPC for Piezo System (`packages/lab20/src/lab20/main.py`)
 - lab21: High-Precision Control of Piezo System (`packages/lab21/src/lab21/main.py`)
 - lab22: AVC based on MPC and KF (`packages/lab22/src/lab22/main.py`)
+- lab23: Lyapunov-based DNN Controller (`packages/lab23/src/lab23/main.py`)
+- lab24: MPC with Control Barrier Function (`packages/lab24/src/lab24/main.py`)
+- lab25: PPO-based Fault-Adaptive Control System (`packages/lab25/src/lab25/main.py`)
 
 ## How to Run
 
